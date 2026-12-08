@@ -342,6 +342,11 @@ class ContextlyWpWidgetsEditor extends ContextlyKitWidgetsEditor {
 
 			check_ajax_referer( "contextly-post-$post_id", 'nonce' );
 
+			// The nonce above is also printed on public pages, so it does not prove editing rights.
+			if ( ! absint( $post_id ) || ! current_user_can( 'edit_post', absint( $post_id ) ) ) {
+				wp_send_json_error( null, 403 );
+			}
+
 			if ( ! isset( $_POST['method'] ) ) { // Input var okay.
 				$GLOBALS['contextly']->return404();
 			}

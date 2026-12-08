@@ -1224,6 +1224,11 @@ class Contextly {
 	 * Execute API request and get auth token.
 	 */
 	public function ajax_get_auth_token_callback() {
+		// This returns the site's Contextly access token; only admins (the settings page audience) may read it.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
 		try {
 			$this->api()->testCredentials();
 			$json_response = $this->api()->getCurrentResponse();
